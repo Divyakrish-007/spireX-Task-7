@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My To-Do List | Day 7</title>
+
+    <style>
+
+        /* GENERAL STYLING */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #e0c3fc, #8ec5fc);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* MAIN CONTAINER */
+
+        .container {
+            background: white;
+            width: 100%;
+            max-width: 550px;
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        /* HEADING */
+
+        h1 {
+            text-align: center;
+            color: #5b3cc4;
+            margin-bottom: 10px;
+            font-size: 32px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #777;
+            margin-bottom: 30px;
+        }
+
+        /* INPUT SECTION */
+
+        .input-section {
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            min-width: 0;
+            padding: 14px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            outline: none;
+            font-size: 15px;
+        }
+
+        input:focus {
+            border-color: #7654d6;
+        }
+
+        /* BUTTONS */
+
+        button {
+            padding: 13px 18px;
+            border: none;
+            border-radius: 10px;
+            background: #7654d6;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #5635b5;
+            transform: translateY(-2px);
+        }
+
+        /* ERROR MESSAGE */
+
+        #message {
+            color: #e74c3c;
+            font-size: 13px;
+            margin-top: 10px;
+            text-align: left;
+        }
+
+        /* TASK INFORMATION */
+
+        .task-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            color: #444;
+        }
+
+        .task-info span {
+            color: #7654d6;
+            font-weight: bold;
+        }
+
+        /* TASK LIST */
+
+        ul {
+            list-style: none;
+            margin-top: 15px;
+        }
+
+        li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            background: #f5f2ff;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 10px;
+            transition: 0.3s;
+        }
+
+        li:hover {
+            background: #ebe5ff;
+        }
+
+        /* TASK TEXT */
+
+        .task-text {
+            flex: 1;
+            cursor: pointer;
+            overflow-wrap: anywhere;
+            color: #333;
+        }
+
+        /* COMPLETED TASK */
+
+        .completed {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        /* DELETE BUTTON */
+
+        .delete-btn {
+            background: #ff5c5c;
+            padding: 9px 13px;
+        }
+
+        .delete-btn:hover {
+            background: #d93636;
+        }
+
+        /* EMPTY MESSAGE */
+
+        #emptyMessage {
+            text-align: center;
+            color: #999;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        /* RESPONSIVE DESIGN */
+
+        @media (max-width: 480px) {
+
+            .container {
+                padding: 22px;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+
+            .input-section {
+                flex-direction: column;
+            }
+
+            .input-section button {
+                width: 100%;
+            }
+
+            li {
+                padding: 12px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- MAIN CONTAINER -->
+
+    <div class="container">
+
+        <h1>My To-Do List</h1>
+
+        <p class="subtitle">
+            Organize your day, one task at a time!
+        </p>
+
+        <!-- INPUT SECTION -->
+
+        <div class="input-section">
+
+            <input
+                type="text"
+                id="taskInput"
+                placeholder="Enter your task..."
+            >
+
+            <button id="addBtn">
+                + Add Task
+            </button>
+
+        </div>
+
+        <!-- ERROR MESSAGE -->
+
+        <p id="message"></p>
+
+        <!-- TASK COUNT -->
+
+        <div class="task-info">
+
+            <h3>Your Tasks</h3>
+
+            <span>
+                Total:
+                <span id="taskCount">0</span>
+            </span>
+
+        </div>
+
+        <!-- TASK DISPLAY SECTION -->
+
+        <ul id="taskList"></ul>
+
+        <p id="emptyMessage">
+            No tasks yet. Add your first task!
+        </p>
+
+    </div>
+
+
+    <!-- JAVASCRIPT -->
+
+    <script>
+
+        // SELECT HTML ELEMENTS
+
+        const taskInput = document.getElementById("taskInput");
+
+        const addBtn = document.getElementById("addBtn");
+
+        const taskList = document.getElementById("taskList");
+
+        const taskCount = document.getElementById("taskCount");
+
+        const message = document.getElementById("message");
+
+        const emptyMessage = document.getElementById("emptyMessage");
+
+
+        // UPDATE TASK COUNT
+
+        function updateCount() {
+
+            taskCount.innerText = taskList.children.length;
+
+            if (taskList.children.length === 0) {
+
+                emptyMessage.style.display = "block";
+
+            } else {
+
+                emptyMessage.style.display = "none";
+
+            }
+
+        }
+
+
+        // ADD NEW TASK
+
+        function addTask() {
+
+            const task = taskInput.value.trim();
+
+
+            // EMPTY INPUT VALIDATION
+
+            if (task === "") {
+
+                message.innerText = "Please enter a task!";
+
+                return;
+
+            }
+
+
+            message.innerText = "";
+
+
+            // CREATE LIST ITEM
+
+            const li = document.createElement("li");
+
+
+            // CREATE TASK TEXT
+
+            const taskText = document.createElement("span");
+
+            taskText.innerText = task;
+
+            taskText.classList.add("task-text");
+
+
+            // MARK TASK AS COMPLETED
+
+            taskText.addEventListener("click", function() {
+
+                taskText.classList.toggle("completed");
+
+            });
+
+
+            // CREATE DELETE BUTTON
+
+            const deleteBtn = document.createElement("button");
+
+            deleteBtn.innerText = "Delete";
+
+            deleteBtn.classList.add("delete-btn");
+
+
+            // DELETE TASK
+
+            deleteBtn.addEventListener("click", function() {
+
+                li.remove();
+
+                updateCount();
+
+            });
+
+
+            // ADD ELEMENTS TO LIST
+
+            li.appendChild(taskText);
+
+            li.appendChild(deleteBtn);
+
+            taskList.appendChild(li);
+
+
+            // CLEAR INPUT FIELD
+
+            taskInput.value = "";
+
+
+            // UPDATE TASK COUNT
+
+            updateCount();
+
+        }
+
+
+        // ADD TASK USING BUTTON CLICK
+
+        addBtn.addEventListener("click", addTask);
+
+
+        // ADD TASK USING ENTER KEY
+
+        taskInput.addEventListener("keydown", function(event) {
+
+            if (event.key === "Enter") {
+
+                addTask();
+
+            }
+
+        });
+
+
+        // INITIAL TASK COUNT
+
+        updateCount();
+
+    </script>
+
+</body>
+
+</html>
